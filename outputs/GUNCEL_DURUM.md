@@ -2,6 +2,61 @@
 
 ## Karar özeti
 
+**Tüm eğri için üç yeni yaklaşım.** Birinci yaklaşım doku ölçülerinden doğrudan 10 kümülatif yüzdeyi, logaritmik elek aralıklarıyla ağırlıklandırılan yumuşatılmış mutlak hata ve L2 cezasıyla öğrendi. İkinci yaklaşım her eğitim toprağını (saha sınamasında her eğitim sahasını) sırayla çıkarıp V3 tahminlerini ortaladı. Üçüncü yaklaşım aynı toprakta tekrarlanan çekimlerde oynayan doku ölçülerinin V3 içindeki etkisini azalttı. Ölçü başına ağırlık, topraklar arası varyansın toplam varyansa oranının karekökü. Değişkenlik ve ölçek yalnız eğitim tarafında hesaplandı. V3’ün iki PLS bileşeni ve yüzey düzeltmesi yeniden kullanıldı. Tablodaki %50 sürümü, ağırlıklı modelle mevcut modelin kümülatif yüzdelerini yarı yarıya birleştiriyor.
+
+| Tüm eğri EMD | Referans | Doğrudan EMD, doku | V3 tahminlerini ortalama | Tekrar ağırlıklı V3 ve referans %50 |
+|---|---:|---:|---:|---:|
+| 24 toprak | 34,4536 | 45,3402 | 34,4381 | 34,4283 |
+| Saha saklı | 35,5951 | 46,5065 | 35,5198 | 35,5660 |
+| Motorola → Samsung | 41,8174 | 49,2016 | 41,8197 | 41,6582 |
+| Samsung → Motorola | 41,0683 | 46,5296 | 40,9376 | 40,9451 |
+| Beş iri toprak saklı | 17,2542 | 44,6216 | 17,1867 | 17,2052 |
+
+%50 sürümü iki telefon yönünde de bir toprak puanı ortalamadan çıkarıldığında kazancını korudu. Toprak ve saha sınamalarında 24 örneğin 11’inde kazandı ve bazı tek-puan çıkarımlarında ortalama kazanç tersine döndü. Bu sürüm deney sonuçları görüldükten sonra deneme adayı olarak seçildi. Yarışma şablonuna uyan 10 satırlık dosya doğrulandı. [Deneme CSV’si](submission_v3_tekrar_agirlikli_yari.csv) · [Tekrar ağırlıklı model](v3_tekrar_agirlikli.py) · [Saklı tahminleri](v3_tekrar_agirlikli_sonuclar.csv) · [Doğrudan EMD](dogrudan_emd_sonuclar.csv) · [V3 tahmin ortalaması](v3_saha_toplulugu_sonuclar.csv)
+
+**Kaggle geç gönderimi.** Ekran görüntüsünde tekrar ağırlıklı yarı karışım için 34,63869 public ve 60,03543 private EMD kaydedildi. 63 mm kontrollü gönderime göre public hata 0,78519 arttı ve private hata 0,36108 azaldı. Orta elek yarı düzeltmesi, kayıtlı private sonuçlarda 59,31869 ile daha düşük hata verdi. Geç gönderimin ekrandaki durumu “Complete (after deadline)”. Sonuçlar, kesinleşen 603. sıradan ayrı değerlendirilir.
+
+**2 ve 6,3 mm için öğrenilen karışım ağırlıkları.** 63 mm kontrollü eğri ile eski orta elek yarı düzeltmesinin 2 ve 6,3 mm tahminleri birleştirildi. Her dış sınamanın eğitim topraklarında yeniden saklı tahminler üretildi. Saha sınamasında iç gruplar da sahaya göre ayrıldı. Telefon sınamasında iç kalibrasyon yalnız kaynak telefonla yapıldı. Eğitimdeki tüm eğri EMD’sini en aza indiren ortak veya iki ayrı ağırlık 0 ile 1 arasında 0,05 adımla seçildi. Sabit %50 karışımı da aynı iki elek için uygulandı. İlk sürüm 2 mm’deki değişimi ince eğrinin mevcut oranlarıyla alt eleklere yaydı. Ek kontrolde yalnız 2 ve 6,3 mm tahminleri değiştirildi. 95 arşiv referans eğrisi ile eski yarı düzeltmenin 95 EMD puanı yeniden üretildi.
+
+| Tüm eğri EMD | 63 mm kontrollü | Eski yarı düzeltme | Sabit karışım ve inceye aktarım | Sabit karışım, iki elek | Öğrenilen ortak ağırlık | Öğrenilen ayrı ağırlıklar |
+|---|---:|---:|---:|---:|---:|---:|
+| 24 toprak | 34,4536 | 36,1672 | 34,7810 | 34,7427 | 34,4536 | 34,4746 |
+| Saha saklı | 35,5951 | 37,1195 | 35,9287 | 35,8838 | 35,6649 | 35,7114 |
+| Motorola → Samsung | 41,8174 | 41,1400 | 41,0278 | 41,4282 | 41,1486 | 41,7556 |
+| Samsung → Motorola | 41,0683 | 41,9446 | 40,8964 | 40,8722 | 41,0710 | 41,0765 |
+| Beş iri toprak saklı | 17,2542 | 22,2308 | 18,1962 | 17,9030 | 17,2542 | 17,5308 |
+
+24 toprakta ortak ağırlık her turda sıfır seçildi. İki elekle sınırlı sabit karışım 24 toprağın sekizinde EMD’yi düşürdü, 16’sında artırdı. Her iki telefon yönünde de 21 toprağın 11’inde kazandı. İki telefon sınamasının eğitim grupları farklı ve yarışma testindeki iPhone çekimlerinin genel hatası bu deneyle ölçülmedi. Karar yerel referansı korumak. [Deney kodu](orta_elek_uyarlamali.py) · [570 saklı tahmin](orta_elek_uyarlamali_sonuclar.csv)
+
+**Final adayları için hangi sınama işaret verdi?** Altı gönderinin her birinde toprak başına tüm eğri EMD’si hesaplandı. Saha saklı sınamada üç orta elek sürümü, her defasında bir sahanın bütün toprakları dışarıda tutularak yeniden üretildi. Aralık sürümünün 24 tahmin eğrisi arşivle eşleşti. Aşağıdaki sıra her sütunda altı sürüm arasındadır ve 1 en düşük hatayı gösterir.
+
+| Model | Toprak saklı | Saha saklı | Motorola → Samsung | Samsung → Motorola | Beş iri toprak saklı | Private |
+|---|---:|---:|---:|---:|---:|---:|
+| Orta elek yarı | 6 | 6 | 1 | 5 | 6 | 1 |
+| İki elek çekim ortalaması | 1 | 1 | 5 | 1 | 1 | 2 |
+| 63 mm kontrollü | 2 | 2 | 4 | 2 | 2 | 3 |
+| İnce pay 2 mm | 3 | 3 | 6 | 3 | 3 | 4 |
+| Tam yüzey 2 / 6,3 / 20 mm | 5 | 5 | 3 | 4 | 4 | 5 |
+| Orta elek aralık | 4 | 4 | 2 | 6 | 5 | 6 |
+
+Motorola eğitim → Samsung sınama yönünde yarı düzeltmenin EMD’si 41,1400. Bir toprağın kayıtlı puanı ortalamadan çıkarıldığında 21 karşılaştırmanın 20’sinde ilk ikide kaldı. Aynı telefonların ters yönünde bu sayı 0/21. Ayrıca ilk yönde ikinci olan aralık modeli private sonuçta altıncı. Altı modelin private sırası ile Spearman korelasyonu Motorola → Samsung için 0,029, ters yön için 0,429. Sınamalar aynı toprakları yeniden kullanıyor. Bu geriye dönük ölçüm yeni modeller için tek bir seçim kuralını doğrulamıyor. [Altı modelin puan ve sıraları](final_sinama_siralari.csv) · [Her sınamada toprak başına hatalar](final_sinama_toprak_emd.csv) · [Hesaplama](final_sinama_siralari.py)
+
+**3 Aralık 2026 — Yarışma finali.** Resmî sonuç 603. sıra ve 60,39651 private EMD. Bu puan 63 mm kontrollü sürümle eşleşiyor. Aşağıdaki 33,85350 yarışma sırasındaki public referanstır. Ekran görüntüsünde iki puanı da görülen altı dosya arasında en düşük private EMD 59,31869 ile orta elek yarı düzeltmesinde.
+
+**Yerel ölçüm final adayını seçer miydi?** 24 ortak saklı toprağın ortalama EMD’sine göre ilk iki sürüm iki elek çekim ortalaması (34,0634) ve 63 mm kontrollü (34,4536). Her seferinde bir toprağın kayıtlı puanını ortalamadan çıkarınca 24 karşılaştırmanın tamamında iki aday da ilk ikide kaldı. Orta elek yarı düzeltmesi yerelde altıncı (36,1672), private puanda birinci oldu. Bu geriye dönük hesap altı gönderiyle sınırlı. Public/private puanlar yalnızca yerel sıra hesaplandıktan sonra tabloya ekleniyor. [Altı gönderinin sonuçları](final_alti_gonderim_secimi.csv)
+
+**2 mm altındaki dağılımı fotoğraf dokusundan ağaçlarla öğrenme.** 2 mm ve üstü için 63 mm kontrollü modelin saklı tahminleri korundu. Her eğitim toprağı için altı ince elekten geçen kütle, 2 mm’den geçen kütleye bölündü. Tek bir ExtraTrees modeli bu altı oranı, özgün fotoğraflardaki 30 doku özelliğinin toprak başına ortancasıyla tahmin etti. Önceden sabitlenen 128 ağaç, yaprak başına en az iki toprak ve 42 rastgelelik tohumu kullanıldı. Oranlar saklı toprağın tahmin edilen 2 mm geçişiyle çarpıldı ve mevcut ince eğriyle eşit ağırlıkta ortalandı. Kontrolde aynı işlem eğitim oranlarının ortancasıyla yapıldı. İki model de yalnızca ilgili dış ayrımın eğitim etiketlerini kullandı.
+
+| Tüm eğri için ortalama EMD | 63 mm kontrollü | Fotoğrafsız ortanca ile karışım | Doku ağaçları ile karışım |
+|---|---:|---:|---:|
+| 24 toprak | 34,4536 | 37,4040 | 36,2420 |
+| Saha saklı | 35,5951 | 38,4484 | 37,7855 |
+| Motorola → Samsung | 41,8174 | 43,6696 | 42,5685 |
+| Samsung → Motorola | 41,0683 | 39,6186 | 39,3109 |
+| Beş iri toprak saklı | 17,2542 | 23,4795 | 17,2689 |
+
+Ağaçlı sürüm 24 toprakta 12 kez iyileşti, 12 kez geriledi. H493 kazancı 13,34 EMD iken H516 kaybı 12,35 ve H616 kaybı 11,14. Yerel ve saha saklı ortalama hataları arttığı için bu sürüm gönderim adayı olarak elendi. Eğitim fotoğrafları Motorola ve Samsung, yarışma test fotoğrafları iPhone ile çekilmiş. İki eğitim telefonu arasındaki fark final sıralamasındaki düşüşün nedenini tek başına belirleyemez. [Deney kodu](final_secimi_ince_agac.py) · [95 saklı örnek ve senaryo için üç yöntemin tahminleri](ince_agac_sakli_sonuclar.csv)
+
 **Kaggle referansı:** 63 mm kontrollü sürüm. Public EMD **33,85350**, 24 saklı eğitim toprağında EMD **34,4536**. İnce pay 2 mm sürümünün public puanı da 33,85350; onun yerel EMD’si 35,0112. [Gönderim](submission_v3_63mm_kontrollu.csv) · [Yerel referans](kaggle_elek_hata_izi.csv)
 
 Geri dönerken önce ilgili satıra bak. Deney kararı değişince o satırı ve sonuç bağlantısını güncelle. Ayrıntılar aşağıdaki deney günlüğünde tarihsel sırayı izler; eski kayıtlardaki “sonraki adım” o kaydın yazıldığı zamana aittir.
