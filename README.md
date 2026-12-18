@@ -2,6 +2,18 @@
 
 Bir toprak fotoğrafından kütlenin yüzde kaçının 11 farklı elekten geçeceğini tahmin ediyoruz. Çalışma 24 eğitim toprağına dayanıyor. D50, toplam kütlenin yarısının geçtiği elek çapıdır. EMD, yarışmanın bütün eğri üzerindeki hata ölçüsüdür ve düşük değer daha iyidir. [Kaggle yarışması](https://www.kaggle.com/competitions/soil-grain-size-from-photos)
 
+## Yarışma sonucu ve proje kapanışı
+
+Resmî sonuç **603. sıra ve 60,39651 private EMD**. En iyi public puanımız **33,85350**. Geç gönderim de puanlandı ve **60,03543 private EMD** aldı. Kayıtlı gönderimler içinde private hata en düşük **59,31869** ile orta elek yarı düzeltmesindeydi. [Kaggle final tablosu](https://www.kaggle.com/competitions/soil-grain-size-from-photos/leaderboard)
+
+| Sürüm | Public EMD | Private EMD |
+|---|---:|---:|
+| 63 mm kontrollü, resmî final | **33,85350** | 60,39651 |
+| Orta elek yarı düzeltmesi | 35,73986 | **59,31869** |
+| Tekrar ağırlıklı V3, geç gönderim | 34,63869 | 60,03543 |
+
+Private testte en düşük hatayı veren sürüm, 24 topraklık yerel karşılaştırmada altı gönderi arasında sonuncuydu. Motorola ile eğitip Samsung ile sınadığımızda birinci, ters yönde beşinci oldu. Aynı 24 toprağa dayanan yerel sınamaların final sırasını öngörme gücü sınırlı kaldı. Deneyler, toprak başına tahminler ve yarışmaya yüklenen dosyalar arşivlendi. [Deney kaydı](outputs/GUNCEL_DURUM.md) · [Yerel sınamalar ve private sıraları](outputs/final_sinama_siralari.csv) · [Geç gönderim](outputs/submission_v3_tekrar_agirlikli_yari.csv)
+
 ## Deney defteri
 
 - **25 Kasım.** En iyi doğrulanmış Kaggle public EMD **33,85350**. Bu sürüm 2 mm’deki düzeltmeyi ince eleklere de aktarıyor. Yerel ortalama 24 toprakta **35,0112**. Sonraki 63 mm deneyinde 162 çekimi taradık. Kenarda kesilen dört adayın tam kısa eksenini doğrulayamadık. [En iyi gönderim](outputs/submission_v3_ince_pay_2mm.csv) · [Deney sonuçları ve sıradaki adım](outputs/GUNCEL_DURUM.md)
@@ -74,6 +86,8 @@ python outputs/v3_sabit_kadraj.py --rebuild-features
 ```
 
 Kütle payı deneyi için `python outputs/kutle_payi_kontrolu.py`, dalgacık karşılaştırması için `python outputs/dalgacik_karsilastirmasi.py` çalıştırılır. DINOv2 deneyini görüntülerden tekrarlamak için PyTorch, timm ve safetensors gerekir. `model.safetensors` dosyasını `work/dinov2_small.safetensors` olarak kaydedip `python outputs/dinov2_kesit_ridge.py` çalıştırın. Saklı tahminlerle ince elek denetimi `python outputs/dinov2_ince_elek_kontrolu.py` ile çalışır. [Kullanılan DINOv2 ağırlıkları](https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m)
+
+Geç gönderimi yeniden üretmek için `sample_submission.csv` dosyasını da `work/soil-data/` altına koyup `python outputs/v3_tekrar_agirlikli.py` çalıştırın. Betik, kayıtlı görüntü ölçülerinden yerel puanları ve geç gönderim CSV’sini yeniden hesaplar.
 
 ## Görsellerin kaynağı
 
